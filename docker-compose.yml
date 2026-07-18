@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-subs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-subs}
+      POSTGRES_DB: ${POSTGRES_DB:-subscriptions}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ./data/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-subs} -d ${POSTGRES_DB:-subscriptions}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # no `profiles:` -> always started by plain `docker compose up`
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["full"]
+    env_file: [.env]
+    environment:
+      POSTGRES_HOST: postgres
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # applies pending SQL migrations itself on startup (internal/migrator),
+    # no separate migration step needed

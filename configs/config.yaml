@@ -1,0 +1,19 @@
+http:
+  port: "8080"
+  read_timeout: 10s
+  write_timeout: 10s
+  shutdown_timeout: 5s
+
+postgres:
+  host: "localhost"
+  port: "5432"
+  user: "subs"
+  db_name: "subscriptions"
+  sslmode: "disable"
+
+log:
+  level: "info"
+  format: "json"
+
+migrations:
+  path: "migrations"

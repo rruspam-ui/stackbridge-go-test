@@ -1,0 +1,309 @@
+basePath: /api/v1
+definitions:
+  stackbridge-go-test_internal_transport_http_dto.CreateSubscriptionRequest:
+    properties:
+      end_date:
+        example: 12-2025
+        type: string
+      price:
+        example: 400
+        minimum: 0
+        type: integer
+      service_name:
+        example: Yandex Plus
+        maxLength: 255
+        type: string
+      start_date:
+        example: 07-2025
+        type: string
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    required:
+    - price
+    - service_name
+    - start_date
+    - user_id
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.ErrorBody:
+    properties:
+      code:
+        example: VALIDATION_ERROR
+        type: string
+      message:
+        example: start_date must be in MM-YYYY format
+        type: string
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorBody'
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.ListSubscriptionsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.SubscriptionResponse'
+        type: array
+      page:
+        example: 1
+        type: integer
+      page_size:
+        example: 20
+        type: integer
+      total:
+        example: 42
+        type: integer
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.SubscriptionResponse:
+    properties:
+      created_at:
+        type: string
+      end_date:
+        example: 12-2025
+        type: string
+      id:
+        example: 5f8d0d55-1c3d-4b6a-8f0a-1234567890ab
+        type: string
+      price:
+        example: 400
+        type: integer
+      service_name:
+        example: Yandex Plus
+        type: string
+      start_date:
+        example: 07-2025
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        example: 60601fee-2bf1-4721-ae6f-7636e79a0cba
+        type: string
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.SummaryResponse:
+    properties:
+      from:
+        example: 01-2025
+        type: string
+      service_name:
+        type: string
+      to:
+        example: 12-2025
+        type: string
+      total:
+        example: 4800
+        type: integer
+      user_id:
+        type: string
+    type: object
+  stackbridge-go-test_internal_transport_http_dto.UpdateSubscriptionRequest:
+    properties:
+      end_date:
+        example: 12-2025
+        type: string
+      price:
+        example: 400
+        minimum: 0
+        type: integer
+      service_name:
+        example: Yandex Plus
+        maxLength: 255
+        type: string
+      start_date:
+        example: 07-2025
+        type: string
+    required:
+    - price
+    - service_name
+    - start_date
+    type: object
+info:
+  contact: {}
+  description: REST service for aggregating user online subscription data.
+  title: Subscription Aggregation API
+  version: "1.0"
+paths:
+  /subscriptions:
+    get:
+      description: List subscriptions, optionally filtered by user_id/service_name,
+        paginated
+      parameters:
+      - description: filter by user id
+        in: query
+        name: user_id
+        type: string
+      - description: filter by service name
+        in: query
+        name: service_name
+        type: string
+      - description: page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: page size, default 20, max 100
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ListSubscriptionsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: List subscriptions
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Create a new user subscription record
+      parameters:
+      - description: Subscription payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.CreateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.SubscriptionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: Create subscription
+      tags:
+      - subscriptions
+  /subscriptions/{id}:
+    delete:
+      parameters:
+      - description: Subscription ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: Delete subscription
+      tags:
+      - subscriptions
+    get:
+      description: Get a single subscription by id
+      parameters:
+      - description: Subscription ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.SubscriptionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: Get subscription
+      tags:
+      - subscriptions
+    put:
+      consumes:
+      - application/json
+      description: Update service_name/price/start_date/end_date of a subscription
+      parameters:
+      - description: Subscription ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated fields
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.UpdateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.SubscriptionResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: Update subscription
+      tags:
+      - subscriptions
+  /subscriptions/summary:
+    get:
+      description: Sums price × months-active-in-period across subscriptions matching
+        the optional user_id/service_name filters
+      parameters:
+      - description: period start, MM-YYYY
+        in: query
+        name: from
+        required: true
+        type: string
+      - description: period end, MM-YYYY
+        in: query
+        name: to
+        required: true
+        type: string
+      - description: filter by user id
+        in: query
+        name: user_id
+        type: string
+      - description: filter by service name
+        in: query
+        name: service_name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.SummaryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/stackbridge-go-test_internal_transport_http_dto.ErrorResponse'
+      summary: Total cost of subscriptions over a period
+      tags:
+      - subscriptions
+swagger: "2.0"
